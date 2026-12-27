@@ -1,57 +1,52 @@
 #include <stdio.h>
 #include <dirent.h>
+#include <stdlib.h>
 #include <string.h>
-#include <sys/dirent.h>
 #include <time.h>
 #include <sys/stat.h>
 
-#define path "/Users/kacper/Downloads"
-
-// #ifdef __APPLE__
-// #ifndef st_mtime
-// #define st_mtime st_mtimespec.tv_sec
-// #endif
-// #endif
-
-
-// char *get_last_modified(char *file) {
-//     struct tm *clock;
-//     struct stat attr;
-
-//     stat(file, &attr);
-//     clock = gmtime(&(attr.st_atime));
-
-//     return asctime(clock);
-// }
+#define DIR_PATH "/Users/kacper/Downloads"
 
 int main(void){
     // while(1){
+        // ... 
+
+        //timesleep 30 minut
     // }
 
     struct dirent *de;
     FILE *f;
     f = fopen("text.txt", "w");
 
-    DIR *dr = opendir(path);
+    DIR *dr = opendir(DIR_PATH);
 
     while((de = readdir(dr)) != NULL){
         char * point = de->d_name;
         
         if((point = strchr(de->d_name, '.')) != NULL){
-            // if((strcmp(point, ".zip") == 0) || (strcmp(point, ".pdf")== 0)){
             if(strcmp(point, ".pdf") == 0){
-                printf("%s\n", de->d_name);
+                FILE *tempfile = fopen(de->d_name, "r");
 
-                // FILE *tempfile = fopen(de->d_name, "r");
-                // fprintf(f, "%s\t%s\n", get_last_modified(de->d_name), de->d_name);
-                // fprintf(f, "Some crazy text\n");
+                char full[2048];
+                snprintf(full, sizeof(full), "%s/%s", DIR_PATH, de->d_name); 
+
+                struct stat st;
+                if(stat(full, &st) == -1){
+                    perror(full);
+                    exit(EXIT_FAILURE);
+                }
+
+                char *t = ctime(&st.st_mtime);
+                t[strcspn(t, "\n")] = '\0';
+                printf("%s\t%s\n", t, de->d_name);
+                fprintf(f, "%s\t%s\n", t, de->d_name);
+
+                fclose(tempfile);
             }
         }
 
     }
-
     closedir(dr);
-
 
     return 0;
 }
